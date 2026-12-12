@@ -4,10 +4,12 @@ import StyleCustomizer from './components/StyleCustomizer';
 import PreviewPanel from './components/PreviewPanel';
 import FavoritesLibrary from './components/FavoritesLibrary';
 import PrintSheetModal from './components/PrintSheetModal';
+import CopyCardView from './components/CopyCardView';
 import {
   DEFAULT_CONFIG,
   STARTER_FAVORITES,
   buildQrPayload,
+  decodeCopyCardHash,
 } from './lib/botanicalPresets';
 import { renderBotanicalQrSvg, svgToPngBlob } from './lib/qrRenderer';
 
@@ -25,6 +27,9 @@ function loadSavedFavorites() {
 }
 
 export default function App() {
+  const [copyCardData, setCopyCardData] = useState(() =>
+    typeof window !== 'undefined' ? decodeCopyCardHash(window.location.hash) : null
+  );
   const [qrName, setQrName] = useState(DEFAULT_CONFIG.name);
   const [content, setContent] = useState(DEFAULT_CONFIG.content);
   const [style, setStyle] = useState(DEFAULT_CONFIG.style);
@@ -40,6 +45,12 @@ export default function App() {
     );
   });
   const [toast, setToast] = useState('');
+
+  useEffect(() => {
+    const onHash = () => setCopyCardData(decodeCopyCardHash(window.location.hash));
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   useEffect(() => {
     const onBeforeInstall = (e) => {
@@ -170,6 +181,10 @@ export default function App() {
     setFavorites(STARTER_FAVORITES);
     notify('Plantillas de ejemplo restauradas.');
   };
+
+  if (copyCardData) {
+    return <CopyCardView title={copyCardData.title} text={copyCardData.text} />;
+  }
 
   return (
     <div className="atelier-shell">

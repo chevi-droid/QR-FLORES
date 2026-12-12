@@ -184,6 +184,53 @@ export const CONTENT_TYPES = [
   { id: 'email', label: 'Correo', hint: 'Consultas o pedidos' },
 ];
 
+export const PUBLIC_APP_URL = 'https://chevi-droid.github.io/QR-FLORES/';
+
+function toBase64Url(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromBase64Url(b64) {
+  const norm = b64.replace(/-/g, '+').replace(/_/g, '/');
+  const pad = norm.length % 4 ? '='.repeat(4 - (norm.length % 4)) : '';
+  const bin = atob(norm + pad);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+export function encodeCopyCardUrl(title, text) {
+  const cleanText = (text || '').trim();
+  if (!cleanText) return '';
+  const cleanTitle = (title || '').trim();
+  const raw = cleanTitle ? `${cleanTitle}\u001f${cleanText}` : cleanText;
+  const base =
+    typeof window !== 'undefined' &&
+    window.location.protocol === 'https:' &&
+    window.location.hostname !== 'localhost'
+      ? `${window.location.origin}${window.location.pathname}`
+      : PUBLIC_APP_URL;
+  return `${base}#c=${toBase64Url(raw)}`;
+}
+
+export function decodeCopyCardHash(hash) {
+  if (!hash || !hash.startsWith('#c=')) return null;
+  try {
+    const raw = fromBase64Url(hash.slice(3));
+    if (!raw) return null;
+    const sep = raw.indexOf('\u001f');
+    if (sep !== -1) {
+      return { title: raw.slice(0, sep), text: raw.slice(sep + 1) };
+    }
+    return { title: '', text: raw };
+  } catch {
+    return null;
+  }
+}
+
 export function buildQrPayload(content) {
   switch (content.type) {
     case 'url': {
@@ -215,8 +262,12 @@ export function buildQrPayload(content) {
       return params.length ? `mailto:${to}?${params.join('&')}` : `mailto:${to}`;
     }
     case 'text':
-    default:
-      return (content.text || '').trim();
+    default: {
+      const clean = (content.text || '').trim();
+      if (!clean) return '';
+      if (content.textMode === 'plain') return clean;
+      return encodeCopyCardUrl(content.textTitle, clean);
+    }
   }
 }
 
@@ -306,6 +357,8 @@ export const DEFAULT_CONFIG = {
   content: {
     type: 'whatsapp',
     url: 'https://instagram.com/tu.atelier.floral',
+    textMode: 'copy-card',
+    textTitle: 'Datos para copiar',
     text: 'Cuidados de tu cuadro de flores prensadas:\nEvita la luz solar directa y lugares húmedos para conservar sus colores naturales por años.',
     waCountry: '56',
     waPhone: '912345678',

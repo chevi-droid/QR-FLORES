@@ -101,19 +101,65 @@ export default function ContentForm({ content, onChange }) {
 
       {content.type === 'text' && (
         <div className="field-grid">
+          <div className="field-row-equal">
+            <button
+              type="button"
+              className={`pill-option ${content.textMode !== 'plain' ? 'active' : ''}`}
+              onClick={() => update({ textMode: 'copy-card' })}
+            >
+              <span>Tarjeta para copiar</span>
+              <small>Recomendado iPhone y Android</small>
+            </button>
+            <button
+              type="button"
+              className={`pill-option ${content.textMode === 'plain' ? 'active' : ''}`}
+              onClick={() => update({ textMode: 'plain' })}
+            >
+              <span>Solo texto plano</span>
+              <small>Sin abrir navegador</small>
+            </button>
+          </div>
+
+          {content.textMode !== 'plain' && (
+            <div>
+              <label htmlFor="input-text-title" className="field-label">
+                Título de la tarjeta (opcional)
+                <span className="field-hint">Ej: Datos de transferencia</span>
+              </label>
+              <input
+                id="input-text-title"
+                type="text"
+                className="text-input"
+                maxLength={42}
+                placeholder="Ej: Datos de transferencia"
+                value={content.textTitle ?? ''}
+                onChange={(e) => update({ textTitle: e.target.value })}
+              />
+            </div>
+          )}
+
           <div>
             <label htmlFor="input-text" className="field-label">
-              Texto libre o nota de cuidados
+              Texto para copiar (datos bancarios, cuidados o nota)
               <span className="field-hint">{(content.text || '').length} caracteres</span>
             </label>
             <textarea
               id="input-text"
               className="text-area"
-              rows={4}
-              placeholder="Escribe instrucciones de cuidado, dedicatoria o historia de las flores..."
+              rows={5}
+              placeholder="Escribe los datos que quieres que la persona copie y pegue fácilmente..."
               value={content.text}
               onChange={(e) => update({ text: e.target.value })}
             />
+          </div>
+
+          <div className="info-note" style={{ marginTop: 0 }}>
+            <span>✿</span>
+            <span>
+              {content.textMode === 'plain'
+                ? 'Aviso: en iPhone, la cámara nativa suele mandar el texto plano a Google o abrir WhatsApp si detecta números. Usa "Tarjeta para copiar" para que puedan copiarlo con 1 toque.'
+                : 'Al escanear en iPhone o Android se abrirá una tarjeta limpia con botón "Copiar todo" y copia por línea — sin abrir WhatsApp ni Google.'}
+            </span>
           </div>
         </div>
       )}

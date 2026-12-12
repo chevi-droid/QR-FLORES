@@ -70,6 +70,11 @@ const EC_TABLE = {
   13: { L: [26, 4,107, 0, 0], M: [22, 8, 37, 1,38], Q: [24, 8, 20, 4,21], H: [22,12, 11, 4,12] },
   14: { L: [30, 3,115, 1,116],M: [24, 4, 40, 5,41], Q: [20,11, 16, 5,17], H: [24,11, 12, 5,13] },
   15: { L: [22, 5, 87, 1,88], M: [24, 5, 41, 5,42], Q: [30, 5, 24, 7,25], H: [24,11, 12, 7,13] },
+  16: { L: [24, 5, 98, 1,99], M: [28, 7, 45, 3,46], Q: [24,15, 19, 2,20], H: [30, 3, 15,13,16] },
+  17: { L: [28, 1,107, 5,108],M: [28,10, 46, 1,47], Q: [28, 1, 22,15,23], H: [28, 2, 14,17,15] },
+  18: { L: [30, 5,120, 1,121],M: [26, 9, 43, 4,44], Q: [28,17, 22, 1,23], H: [28, 2, 14,19,15] },
+  19: { L: [28, 3,113, 4,114],M: [26, 3, 44,11,45], Q: [26,17, 21, 4,22], H: [26, 9, 13,16,14] },
+  20: { L: [28, 3,107, 5,108],M: [26, 3, 41,13,42], Q: [30,15, 24, 5,25], H: [28,15, 15,10,16] },
 };
 
 const ALIGN_POS = {
@@ -88,6 +93,11 @@ const ALIGN_POS = {
   13: [6, 34, 62],
   14: [6, 26, 46, 66],
   15: [6, 26, 48, 70],
+  16: [6, 26, 50, 74],
+  17: [6, 30, 54, 78],
+  18: [6, 30, 56, 82],
+  19: [6, 30, 58, 86],
+  20: [6, 34, 62, 90],
 };
 
 const EC_FORMAT_BITS = { L: 1, M: 0, Q: 3, H: 2 };
@@ -102,13 +112,13 @@ function getTotalDataCodewords(version, ecLevel) {
 }
 
 function chooseVersion(byteLen, ecLevel) {
-  for (let v = 1; v <= 15; v++) {
+  for (let v = 1; v <= 20; v++) {
     const totalDataBytes = getTotalDataCodewords(v, ecLevel);
     const charCountBits = v <= 9 ? 8 : 16;
     const neededBits = 4 + charCountBits + byteLen * 8;
     if (neededBits <= totalDataBytes * 8) return v;
   }
-  throw new Error('El texto supera el límite recomendado para un QR legible (máx. ~215 caracteres con logo o ~500 sin logo).');
+  throw new Error('El texto supera el límite recomendado para un QR legible (acorta un poco el texto).');
 }
 
 function buildCodewords(bytes, version, ecLevel) {
